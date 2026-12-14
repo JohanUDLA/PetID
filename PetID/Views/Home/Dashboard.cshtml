@@ -1,3 +1,4 @@
+@model DashboardViewModel
 @{
     Layout = null;
     ViewData["Title"] = "Dashboard - PetID";
@@ -22,7 +23,8 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item"><a class="nav-link" href="#identificadores">Mis identificadores</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Pets" asp-action="Index">Mis mascotas</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Nfc" asp-action="Index">Mis identificadores</a></li>
                     <li class="nav-item"><a class="nav-link" href="#estadisticas">Estadísticas</a></li>
                     <li class="nav-item">
                         <form action="@Url.Action("Logout", "Home")" method="post" class="d-inline">
@@ -47,6 +49,7 @@
                 <h1 id="dashboard-title" class="h2 mb-2">Resumen de tu cuenta</h1>
                 <p class="text-muted mb-0">Consulta el estado de tus mascotas e identificadores.</p>
             </div>
+            <a class="btn btn-primary" asp-controller="Pets" asp-action="Create">Agregar mascota</a>
         </section>
 
         <section id="mascotas" class="row g-3 mb-5" aria-label="Resumen">
@@ -55,8 +58,8 @@
                     <div class="card-body">
                         <div class="stat-icon stat-icon-blue" aria-hidden="true">🐾</div>
                         <p class="stat-label">Mascotas registradas</p>
-                        <p class="stat-value">0</p>
-                        <p class="stat-note">Tus perfiles aparecerán aquí</p>
+                        <p class="stat-value">@Model.PetsCount</p>
+                        <p class="stat-note">Mascotas de tu cuenta</p>
                     </div>
                 </article>
             </div>
@@ -65,8 +68,8 @@
                     <div class="card-body">
                         <div class="stat-icon stat-icon-green" aria-hidden="true">📱</div>
                         <p class="stat-label">Identificadores activos</p>
-                        <p class="stat-value">0</p>
-                        <p class="stat-note">Chips vinculados a tus mascotas</p>
+                        <p class="stat-value">@Model.ActiveNfcCount</p>
+                        <p class="stat-note">Identificadores activos</p>
                     </div>
                 </article>
             </div>
@@ -75,8 +78,8 @@
                     <div class="card-body">
                         <div class="stat-icon stat-icon-purple" aria-hidden="true">📡</div>
                         <p class="stat-label">Escaneos este mes</p>
-                        <p class="stat-value">0</p>
-                        <p class="stat-note">Lecturas registradas por NFC</p>
+                        <p class="stat-value">@Model.ScansThisMonth</p>
+                        <p class="stat-note">Accesos públicos este mes</p>
                     </div>
                 </article>
             </div>
@@ -85,8 +88,8 @@
                     <div class="card-body">
                         <div class="stat-icon stat-icon-orange" aria-hidden="true">🔔</div>
                         <p class="stat-label">Alertas pendientes</p>
-                        <p class="stat-value">0</p>
-                        <p class="stat-note">Avisos que requieren tu atención</p>
+                        <p class="stat-value">@Model.PendingAlerts</p>
+                        <p class="stat-note">Aún no hay sistema de alertas</p>
                     </div>
                 </article>
             </div>
@@ -107,30 +110,44 @@
                     <div class="identifier-status">
                         <span class="status-dot status-dot-green" aria-hidden="true"></span>
                         <span>Activos</span>
-                        <strong>0</strong>
+                        <strong>@Model.ActiveNfcCount</strong>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="identifier-status">
                         <span class="status-dot status-dot-yellow" aria-hidden="true"></span>
                         <span>Sin asignar</span>
-                        <strong>0</strong>
+                        <strong>@Model.UnassignedNfcCount</strong>
                     </div>
                 </div>
                 <div class="col-12 col-md-4">
                     <div class="identifier-status">
                         <span class="status-dot status-dot-gray" aria-hidden="true"></span>
                         <span>Desactivados</span>
-                        <strong>0</strong>
+                        <strong>@Model.DisabledNfcCount</strong>
                     </div>
                 </div>
             </div>
 
-            <div class="empty-state">
-                <div class="empty-state-icon" aria-hidden="true">🏷️</div>
-                <h3 class="h5">Aún no tienes identificadores</h3>
-                <p class="text-muted mb-0">Cuando registres y vincules un chip NFC a una mascota, aquí verás su estado y su última actividad.</p>
-            </div>
+            @if (Model.Identifiers.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">🏷️</div>
+                    <h3 class="h5">Aún no tienes identificadores</h3>
+                    <p class="text-muted mb-3">Registra una etiqueta NFC para generar su enlace público único.</p>
+                    <a class="btn btn-primary" asp-controller="Nfc" asp-action="Index">Registrar identificador</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Identificador</th><th>Mascota</th><th>Estado</th><th>Registrado</th><th>Última actividad</th></tr></thead><tbody>
+                @foreach (var tag in Model.Identifiers)
+                {
+                    <tr><td>@(tag.NfcUid ?? tag.PublicId.ToString("N")[..10])</td><td>@(tag.PetName ?? "Sin asignar")</td><td>@(tag.IsActive ? tag.PetName is null ? "Sin asignar" : "Activo" : "Desactivado")</td><td>@tag.CreatedAt.ToLocalTime().ToString("g")</td><td>@(tag.LastActivity?.ToLocalTime().ToString("g") ?? "Sin actividad")</td></tr>
+                }
+                </tbody></table></div>
+            }
+            <a class="btn btn-outline-primary mt-3" asp-controller="Nfc" asp-action="Index">Administrar identificadores</a>
         </section>
 
         <section id="estadisticas" class="dashboard-section mb-4" aria-labelledby="statistics-title">
@@ -147,19 +164,36 @@
                 <div class="col-12 col-lg-7">
                     <article class="statistics-card h-100">
                         <h3 class="h6">Escaneos por mes</h3>
-                        <div class="chart-empty" role="status">
-                            <span aria-hidden="true">📈</span>
-                            <p class="mb-0">El gráfico aparecerá cuando tus identificadores registren escaneos.</p>
-                        </div>
+                        @if (Model.ScansByMonth.All(month => month.Count == 0))
+                        {
+                            <div class="chart-empty" role="status"><span aria-hidden="true">📈</span><p class="mb-0">Aún no hay accesos públicos registrados.</p></div>
+                        }
+                        else
+                        {
+                            <div class="bar-chart" aria-label="Escaneos por mes">
+                            @foreach (var month in Model.ScansByMonth)
+                            {
+                                var max = Math.Max(1, Model.ScansByMonth.Max(item => item.Count));
+                                <div class="bar-chart-item"><span class="bar-chart-value">@month.Count</span><div class="bar-chart-track"><div class="bar-chart-fill" style="height:@(Math.Max(month.Count == 0 ? 0 : 6, month.Count * 100 / max))%"></div></div><span class="bar-chart-label">@month.Label</span></div>
+                            }
+                            </div>
+                        }
                     </article>
                 </div>
                 <div class="col-12 col-lg-5">
                     <article class="statistics-card h-100">
                         <h3 class="h6">Mascotas por tipo</h3>
-                        <div class="chart-empty" role="status">
-                            <span aria-hidden="true">🐶</span>
-                            <p class="mb-0">Registra mascotas para consultar esta distribución.</p>
-                        </div>
+                        @if (Model.PetsBySpecies.Count == 0)
+                        {
+                            <div class="chart-empty" role="status"><span aria-hidden="true">🐶</span><p class="mb-0">Registra mascotas para consultar esta distribución.</p></div>
+                        }
+                        else
+                        {
+                            @foreach (var species in Model.PetsBySpecies)
+                            {
+                                <div class="species-stat"><div class="d-flex justify-content-between"><span>@species.Species</span><strong>@species.Count</strong></div><div class="progress"><div class="progress-bar" role="progressbar" style="width:@species.Percent%" aria-valuenow="@species.Percent" aria-valuemin="0" aria-valuemax="100"></div></div></div>
+                            }
+                        }
                     </article>
                 </div>
             </div>
@@ -174,9 +208,19 @@
                 </div>
                 <span class="section-icon" aria-hidden="true">🕘</span>
             </div>
-            <div class="activity-empty mt-3">
-                Aún no hay actividad para mostrar. Los eventos aparecerán cuando registres mascotas e identificadores.
-            </div>
+            @if (Model.RecentScans.Count == 0)
+            {
+                <div class="activity-empty mt-3">Aún no hay accesos públicos registrados para tus identificadores.</div>
+            }
+            else
+            {
+                <div class="activity-empty mt-3"><ul class="list-group list-group-flush">
+                @foreach (var scan in Model.RecentScans)
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>Acceso al perfil de <strong>@scan.PetName</strong></span><time>@scan.ScannedAt.ToLocalTime().ToString("g")</time></li>
+                }
+                </ul></div>
+            }
         </section>
     </main>
 

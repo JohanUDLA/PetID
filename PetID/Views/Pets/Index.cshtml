@@ -1,0 +1,44 @@
+@model IReadOnlyList<PetProfile>
+@{
+    Layout = "_PetLayout";
+    ViewData["Title"] = "Mis mascotas - PetID";
+}
+<main class="container dashboard-container py-4 py-lg-5">
+    <div class="dashboard-heading mb-4">
+        <div><p class="dashboard-eyebrow mb-1">TU ESPACIO PETID</p><h1 class="h2 mb-2">Mis mascotas</h1><p class="text-muted mb-0">Administra los perfiles de tu cuenta.</p></div>
+        <a class="btn btn-primary" asp-action="Create">Agregar mascota</a>
+    </div>
+    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state"><div class="empty-state-icon">🐾</div><h2 class="h5">Aún no tienes mascotas</h2><p class="mb-3">Registra una para comenzar a administrar su perfil y NFC.</p><a class="btn btn-primary" asp-action="Create">Agregar mascota</a></div>
+    }
+    else
+    {
+        <div class="row g-4">
+        @foreach (var pet in Model)
+        {
+            var activeTag = pet.NfcIdentifiers.Any(tag => tag.IsActive && tag.PetId == pet.Id);
+            <div class="col-12 col-md-6 col-xl-4"><article class="card dashboard-stat h-100">
+                @if (!string.IsNullOrEmpty(pet.PhotoPath)) { <img src="@pet.PhotoPath" class="card-img-top pet-card-photo" alt="Fotografía de @pet.Name" /> }
+                else { <div class="pet-photo-placeholder" aria-label="Sin fotografía">🐾</div> }
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start"><h2 class="h5">@pet.Name</h2><span class="badge @(pet.IsLost ? "bg-danger" : "bg-success")">@(pet.IsLost ? "Extraviada" : "Normal")</span></div>
+                    <p class="mb-1"><strong>Especie:</strong> @pet.Species</p><p class="mb-1"><strong>Raza:</strong> @(pet.Breed ?? "No especificada")</p>
+                    <p class="text-muted text-truncate">@(pet.Description ?? "Sin descripción")</p>
+                    <p><strong>NFC:</strong> @(activeTag ? "Activo" : "Sin identificador activo")</p>
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@pet.Id">Ver</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@pet.Id">Editar</a>
+                        <a class="btn btn-sm btn-outline-success" asp-controller="Nfc" asp-action="Index">Vincular NFC</a>
+                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" onsubmit="return confirm('¿Eliminar @pet.Name? Los identificadores asociados quedarán sin asignar.');">
+                            @Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+            </article></div>
+        }
+        </div>
+    }
+    <div class="mt-4"><a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-secondary">Volver al Dashboard</a></div>
+</main>

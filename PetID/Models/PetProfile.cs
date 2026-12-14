@@ -8,6 +8,9 @@ public class PetProfile
     public string Species { get; set; } = string.Empty;
     public string? Breed { get; set; }
     public string? Description { get; set; }
+    public string? PhotoPath { get; set; }
+    public string? PublicContact { get; set; }
+    public bool IsLost { get; set; }
     public DateTime CreatedAt { get; set; }
 
     public PetUser Owner { get; set; } = null!;

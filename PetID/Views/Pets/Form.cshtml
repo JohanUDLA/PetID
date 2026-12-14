@@ -1,0 +1,28 @@
+@model PetFormViewModel
+@{
+    var editing = Model.Id.HasValue;
+    Layout = "_PetLayout";
+    ViewData["Title"] = editing ? "Editar mascota - PetID" : "Agregar mascota - PetID";
+}
+<main class="container dashboard-container py-4 py-lg-5">
+    <section class="dashboard-section">
+        <div class="section-heading mb-4"><div><p class="dashboard-eyebrow mb-1">PERFIL DE MASCOTA</p><h1 class="h2 mb-1">@(editing ? "Editar mascota" : "Agregar mascota")</h1><p class="text-muted mb-0">Completa la información que quieres mantener en PetID.</p></div></div>
+        <form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            @if (editing) { <input asp-for="Id" type="hidden" /> }
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Species" class="form-label"></label><input asp-for="Species" class="form-control" placeholder="Perro, gato..." /><span asp-validation-for="Species" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Breed" class="form-label"></label><input asp-for="Breed" class="form-control" /><span asp-validation-for="Breed" class="text-danger"></span></div>
+                <div class="col-md-6"><label asp-for="Photo" class="form-label"></label><input asp-for="Photo" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" /><span asp-validation-for="Photo" class="text-danger"></span><small class="text-muted">JPG, PNG o WEBP, máximo 5 MB.</small></div>
+                @if (!string.IsNullOrEmpty(Model.CurrentPhotoPath)) { <div class="col-12"><img src="@Model.CurrentPhotoPath" alt="Fotografía actual" class="pet-form-photo" /></div> }
+                <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+                <div class="col-12"><label asp-for="PublicContact" class="form-label"></label><input asp-for="PublicContact" class="form-control" placeholder="Ej. +593... o correo@ejemplo.com" /><span asp-validation-for="PublicContact" class="text-danger"></span><small class="text-muted">Solo este dato se mostrará en el perfil público de la mascota.</small></div>
+                <div class="col-12 form-check ms-2"><input asp-for="IsLost" class="form-check-input" /><label asp-for="IsLost" class="form-check-label"></label></div>
+                <div class="col-12 d-flex gap-2"><button type="submit" class="btn btn-primary">@(editing ? "Guardar cambios" : "Registrar mascota")</button>@if (editing) { <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a> } else { <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a> }</div>
+            </div>
+        </form>
+    </section>
+</main>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

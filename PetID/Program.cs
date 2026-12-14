@@ -25,38 +25,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<PetIdDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
-    await dbContext.Database.ExecuteSqlRawAsync(
-        "IF OBJECT_ID(N'dbo.Pets', N'U') IS NULL " +
-        "BEGIN " +
-        "CREATE TABLE dbo.Pets (" +
-        "Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Pets PRIMARY KEY, " +
-        "OwnerId int NOT NULL, " +
-        "Name nvarchar(100) NOT NULL, " +
-        "Species nvarchar(50) NOT NULL, " +
-        "Breed nvarchar(100) NULL, " +
-        "Description nvarchar(1000) NULL, " +
-        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_Pets_CreatedAt DEFAULT SYSUTCDATETIME(), " +
-        "CONSTRAINT AK_Pets_Id_OwnerId UNIQUE (Id, OwnerId), " +
-        "CONSTRAINT FK_Pets_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE" +
-        "); " +
-        "CREATE INDEX IX_Pets_OwnerId ON dbo.Pets(OwnerId); " +
-        "END; " +
-        "IF OBJECT_ID(N'dbo.NfcIdentifiers', N'U') IS NULL " +
-        "BEGIN " +
-        "CREATE TABLE dbo.NfcIdentifiers (" +
-        "Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_NfcIdentifiers PRIMARY KEY, " +
-        "OwnerId int NOT NULL, " +
-        "PetId int NULL, " +
-        "PublicId uniqueidentifier NOT NULL CONSTRAINT DF_NfcIdentifiers_PublicId DEFAULT NEWID(), " +
-        "NfcUid nvarchar(128) NULL, " +
-        "IsActive bit NOT NULL CONSTRAINT DF_NfcIdentifiers_IsActive DEFAULT 1, " +
-        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_NfcIdentifiers_CreatedAt DEFAULT SYSUTCDATETIME(), " +
-        "CONSTRAINT FK_NfcIdentifiers_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE, " +
-        "CONSTRAINT FK_NfcIdentifiers_Pets_PetId_OwnerId FOREIGN KEY (PetId, OwnerId) REFERENCES dbo.Pets(Id, OwnerId) ON DELETE NO ACTION" +
-        "); " +
-        "CREATE UNIQUE INDEX IX_NfcIdentifiers_PublicId ON dbo.NfcIdentifiers(PublicId); " +
-        "CREATE INDEX IX_NfcIdentifiers_OwnerId ON dbo.NfcIdentifiers(OwnerId); " +
-        "END;");
+    await EnsurePetIdSchemaAsync(dbContext);
 
     if (app.Environment.IsDevelopment() && !await dbContext.Users.AnyAsync())
     {
@@ -97,3 +66,36 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+static async Task EnsurePetIdSchemaAsync(PetIdDbContext dbContext)
+{
+    await dbContext.Database.ExecuteSqlRawAsync(
+        "IF OBJECT_ID(N'dbo.Pets', N'U') IS NULL BEGIN " +
+        "CREATE TABLE dbo.Pets (Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Pets PRIMARY KEY, OwnerId int NOT NULL, " +
+        "Name nvarchar(100) NOT NULL, Species nvarchar(50) NOT NULL, Breed nvarchar(100) NULL, Description nvarchar(1000) NULL, " +
+        "PhotoPath nvarchar(500) NULL, PublicContact nvarchar(254) NULL, IsLost bit NOT NULL CONSTRAINT DF_Pets_IsLost DEFAULT 0, " +
+        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_Pets_CreatedAt DEFAULT SYSUTCDATETIME(), " +
+        "CONSTRAINT AK_Pets_Id_OwnerId UNIQUE (Id, OwnerId), " +
+        "CONSTRAINT FK_Pets_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE); " +
+        "CREATE INDEX IX_Pets_OwnerId ON dbo.Pets(OwnerId); END; " +
+        "IF COL_LENGTH(N'dbo.Pets', N'PhotoPath') IS NULL ALTER TABLE dbo.Pets ADD PhotoPath nvarchar(500) NULL; " +
+        "IF COL_LENGTH(N'dbo.Pets', N'PublicContact') IS NULL ALTER TABLE dbo.Pets ADD PublicContact nvarchar(254) NULL; " +
+        "IF COL_LENGTH(N'dbo.Pets', N'IsLost') IS NULL ALTER TABLE dbo.Pets ADD IsLost bit NOT NULL CONSTRAINT DF_Pets_IsLost_Upgrade DEFAULT 0 WITH VALUES; " +
+        "IF OBJECT_ID(N'dbo.NfcIdentifiers', N'U') IS NULL BEGIN " +
+        "CREATE TABLE dbo.NfcIdentifiers (Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_NfcIdentifiers PRIMARY KEY, " +
+        "OwnerId int NOT NULL, PetId int NULL, PublicId uniqueidentifier NOT NULL CONSTRAINT DF_NfcIdentifiers_PublicId DEFAULT NEWID(), " +
+        "NfcUid nvarchar(128) NULL, IsActive bit NOT NULL CONSTRAINT DF_NfcIdentifiers_IsActive DEFAULT 1, " +
+        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_NfcIdentifiers_CreatedAt DEFAULT SYSUTCDATETIME(), " +
+        "CONSTRAINT FK_NfcIdentifiers_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE, " +
+        "CONSTRAINT FK_NfcIdentifiers_Pets_PetId_OwnerId FOREIGN KEY (PetId, OwnerId) REFERENCES dbo.Pets(Id, OwnerId) ON DELETE NO ACTION); " +
+        "CREATE UNIQUE INDEX IX_NfcIdentifiers_PublicId ON dbo.NfcIdentifiers(PublicId); " +
+        "CREATE INDEX IX_NfcIdentifiers_OwnerId ON dbo.NfcIdentifiers(OwnerId); END; " +
+        "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_NfcIdentifiers_NfcUid' AND object_id = OBJECT_ID(N'dbo.NfcIdentifiers')) " +
+        "CREATE UNIQUE INDEX IX_NfcIdentifiers_NfcUid ON dbo.NfcIdentifiers(NfcUid) WHERE NfcUid IS NOT NULL; " +
+        "IF OBJECT_ID(N'dbo.NfcScanEvents', N'U') IS NULL BEGIN " +
+        "CREATE TABLE dbo.NfcScanEvents (Id bigint IDENTITY(1,1) NOT NULL CONSTRAINT PK_NfcScanEvents PRIMARY KEY, " +
+        "NfcIdentifierId int NOT NULL, ScannedAt datetime2 NOT NULL CONSTRAINT DF_NfcScanEvents_ScannedAt DEFAULT SYSUTCDATETIME(), " +
+        "CONSTRAINT FK_NfcScanEvents_NfcIdentifiers_NfcIdentifierId FOREIGN KEY (NfcIdentifierId) " +
+        "REFERENCES dbo.NfcIdentifiers(Id) ON DELETE CASCADE); " +
+        "CREATE INDEX IX_NfcScanEvents_NfcIdentifierId_ScannedAt ON dbo.NfcScanEvents(NfcIdentifierId, ScannedAt); END;");
+}

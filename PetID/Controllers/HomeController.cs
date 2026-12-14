@@ -111,9 +111,72 @@ namespace PetID.Controllers
         }
 
         [Authorize]
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard()
         {
-            return View();
+            var email = User.FindFirstValue(ClaimTypes.Name);
+            var owner = await _dbContext.Users.SingleOrDefaultAsync(user => user.Email == email);
+            if (owner is null) return Challenge();
+
+            var now = DateTime.UtcNow;
+            var monthStart = new DateTime(now.Year, now.Month, 1);
+            var model = new DashboardViewModel
+            {
+                PetsCount = await _dbContext.Pets.CountAsync(pet => pet.OwnerId == owner.Id),
+                ActiveNfcCount = await _dbContext.NfcIdentifiers.CountAsync(tag => tag.OwnerId == owner.Id && tag.IsActive),
+                ScansThisMonth = await _dbContext.NfcScanEvents.CountAsync(scan => scan.NfcIdentifier.OwnerId == owner.Id && scan.ScannedAt >= monthStart && scan.ScannedAt < monthStart.AddMonths(1)),
+                PendingAlerts = 0,
+                UnassignedNfcCount = await _dbContext.NfcIdentifiers.CountAsync(tag => tag.OwnerId == owner.Id && tag.IsActive && tag.PetId == null),
+                DisabledNfcCount = await _dbContext.NfcIdentifiers.CountAsync(tag => tag.OwnerId == owner.Id && !tag.IsActive)
+            };
+
+            model.Identifiers = await _dbContext.NfcIdentifiers.Where(tag => tag.OwnerId == owner.Id)
+                .OrderByDescending(tag => tag.CreatedAt)
+                .Select(tag => new NfcDashboardItem
+                {
+                    Id = tag.Id,
+                    PublicId = tag.PublicId,
+                    NfcUid = tag.NfcUid,
+                    PetName = tag.Pet == null ? null : tag.Pet.Name,
+                    IsActive = tag.IsActive,
+                    CreatedAt = tag.CreatedAt,
+                    LastActivity = _dbContext.NfcScanEvents.Where(scan => scan.NfcIdentifierId == tag.Id)
+                        .Select(scan => (DateTime?)scan.ScannedAt).Max()
+                }).ToListAsync();
+
+            var chartStart = monthStart.AddMonths(-11);
+            var monthGroups = await _dbContext.NfcScanEvents
+                .Where(scan => scan.NfcIdentifier.OwnerId == owner.Id && scan.ScannedAt >= chartStart)
+                .GroupBy(scan => new { scan.ScannedAt.Year, scan.ScannedAt.Month })
+                .Select(group => new { group.Key.Year, group.Key.Month, Count = group.Count() })
+                .ToListAsync();
+            model.ScansByMonth = Enumerable.Range(0, 12).Select(offset =>
+            {
+                var month = new DateTime(now.Year, now.Month, 1).AddMonths(offset - 11);
+                return new ScanMonthStat
+                {
+                    Label = month.ToString("MMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("es")),
+                    Count = monthGroups.FirstOrDefault(group => group.Year == month.Year && group.Month == month.Month)?.Count ?? 0
+                };
+            }).ToList();
+
+            var speciesGroups = await _dbContext.Pets.Where(pet => pet.OwnerId == owner.Id)
+                .GroupBy(pet => pet.Species).Select(group => new { Species = group.Key, Count = group.Count() }).ToListAsync();
+            var largestSpeciesCount = speciesGroups.Select(group => group.Count).DefaultIfEmpty().Max();
+            model.PetsBySpecies = speciesGroups.OrderByDescending(group => group.Count).Select(group => new SpeciesStat
+            {
+                Species = group.Species,
+                Count = group.Count,
+                Percent = largestSpeciesCount == 0 ? 0 : (int)Math.Round(group.Count * 100d / largestSpeciesCount)
+            }).ToList();
+            model.RecentScans = await _dbContext.NfcScanEvents
+                .Where(scan => scan.NfcIdentifier.OwnerId == owner.Id)
+                .OrderByDescending(scan => scan.ScannedAt).Take(8)
+                .Select(scan => new RecentScanItem
+                {
+                    PetName = scan.NfcIdentifier.Pet == null ? "Identificador sin mascota" : scan.NfcIdentifier.Pet.Name,
+                    ScannedAt = scan.ScannedAt
+                }).ToListAsync();
+            return View(model);
         }
 
         [HttpPost]

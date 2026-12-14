@@ -1,0 +1,36 @@
+@model IReadOnlyList<NfcIdentifier>
+@{
+    Layout = "_PetLayout";
+    ViewData["Title"] = "Mis identificadores - PetID";
+    var pets = ViewBag.Pets as List<PetProfile> ?? new List<PetProfile>();
+    var lastActivities = ViewBag.LastActivities as Dictionary<int, DateTime> ?? new Dictionary<int, DateTime>();
+}
+<main class="container dashboard-container py-4 py-lg-5">
+    <div class="dashboard-heading mb-4"><div><p class="dashboard-eyebrow mb-1">IDENTIFICACIÓN NFC</p><h1 class="h2 mb-1">Mis identificadores</h1><p class="text-muted mb-0">Registra etiquetas y copia el enlace público para grabarlo con una aplicación NFC.</p></div><a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-secondary">Dashboard</a></div>
+    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+    <section class="dashboard-section mb-4"><h2 class="h5">Registrar identificador</h2><form asp-action="Create" method="post" class="row g-2 align-items-end">@Html.AntiForgeryToken()<div class="col-md-8"><label class="form-label" for="nfcUid">UID de la etiqueta (opcional)</label><input id="nfcUid" name="nfcUid" maxlength="128" class="form-control" /></div><div class="col-md-4"><button class="btn btn-primary" type="submit">Crear identificador</button></div></form><small class="text-muted">Se genera un PublicId aleatorio único; si no conoces el UID físico, déjalo vacío.</small></section>
+    @if (Model.Count == 0) { <div class="empty-state"><div class="empty-state-icon">🏷️</div><h2 class="h5">Aún no tienes identificadores</h2><p>Registra una etiqueta NFC para generar su URL pública.</p></div> }
+    else { <div class="row g-3">@foreach (var tag in Model) { var url = Url.Action("Public", "Nfc", new { publicId = tag.PublicId }, Context.Request.Scheme); <div class="col-12"><article class="dashboard-section"><div class="section-heading"><div><h2 class="h5 mb-1">NFC @(tag.NfcUid ?? tag.PublicId.ToString("N")[..10])</h2><p class="mb-1"><strong>Mascota:</strong> @(tag.Pet?.Name ?? "Sin asignar")</p><p class="mb-1"><strong>Estado:</strong> @(tag.IsActive ? tag.PetId.HasValue ? "Activo" : "Sin asignar" : "Desactivado")</p>                    <p class="mb-1"><strong>Registrado:</strong> @tag.CreatedAt.ToLocalTime().ToString("g")</p><p class="mb-1"><strong>Última actividad:</strong> @(lastActivities.TryGetValue(tag.Id, out var lastActivity) ? lastActivity.ToLocalTime().ToString("g") : "Sin actividad")</p>
+
+                    <label class="form-label mt-2" for="url-@tag.Id">URL pública para grabar en NFC</label><div class="input-group"><input id="url-@tag.Id" class="form-control" readonly value="@url" /><button class="btn btn-outline-primary copy-nfc-url" type="button" data-target="url-@tag.Id">Copiar URL</button>@if (tag.PetId.HasValue) { <a class="btn btn-outline-secondary" href="@url" target="_blank" rel="noopener">Ver perfil</a> }</div></div></div>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        @if (tag.PetId.HasValue) { <form asp-action="Unlink" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><button class="btn btn-sm btn-outline-warning">Desvincular</button></form> }
+                        else if (tag.IsActive && pets.Count > 0) { <form asp-action="Link" method="post" class="d-flex gap-2">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><select name="petId" class="form-select form-select-sm" required><option value="">Selecciona mascota</option>@foreach (var pet in pets) { <option value="@pet.Id">@pet.Name</option> }</select><button class="btn btn-sm btn-outline-success">Vincular</button></form> }
+                        <form asp-action="SetActive" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><input name="active" type="hidden" value="@(!tag.IsActive).ToString().ToLowerInvariant()" /><button class="btn btn-sm @(tag.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(tag.IsActive ? "Desactivar" : "Activar")</button></form>
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('¿Eliminar este identificador NFC? El enlace público dejará de funcionar y se borrará el historial de accesos.');">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><button type="submit" class="btn btn-sm btn-danger">Eliminar</button></form>
+                    </div></article></div> } </div> }
+</main>
+@section Scripts {
+    <script>
+        document.querySelectorAll(".copy-nfc-url").forEach(button => {
+            button.addEventListener("click", async () => {
+                const targetId = button.getAttribute("data-target");
+                if (!targetId) return;
+                const input = document.getElementById(targetId);
+                if (!(input instanceof HTMLInputElement)) return;
+                await navigator.clipboard.writeText(input.value);
+            });
+        });
+    </script>
+}
