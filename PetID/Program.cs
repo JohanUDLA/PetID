@@ -25,6 +25,38 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<PetIdDbContext>();
     await dbContext.Database.EnsureCreatedAsync();
+    await dbContext.Database.ExecuteSqlRawAsync(
+        "IF OBJECT_ID(N'dbo.Pets', N'U') IS NULL " +
+        "BEGIN " +
+        "CREATE TABLE dbo.Pets (" +
+        "Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_Pets PRIMARY KEY, " +
+        "OwnerId int NOT NULL, " +
+        "Name nvarchar(100) NOT NULL, " +
+        "Species nvarchar(50) NOT NULL, " +
+        "Breed nvarchar(100) NULL, " +
+        "Description nvarchar(1000) NULL, " +
+        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_Pets_CreatedAt DEFAULT SYSUTCDATETIME(), " +
+        "CONSTRAINT AK_Pets_Id_OwnerId UNIQUE (Id, OwnerId), " +
+        "CONSTRAINT FK_Pets_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE" +
+        "); " +
+        "CREATE INDEX IX_Pets_OwnerId ON dbo.Pets(OwnerId); " +
+        "END; " +
+        "IF OBJECT_ID(N'dbo.NfcIdentifiers', N'U') IS NULL " +
+        "BEGIN " +
+        "CREATE TABLE dbo.NfcIdentifiers (" +
+        "Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_NfcIdentifiers PRIMARY KEY, " +
+        "OwnerId int NOT NULL, " +
+        "PetId int NULL, " +
+        "PublicId uniqueidentifier NOT NULL CONSTRAINT DF_NfcIdentifiers_PublicId DEFAULT NEWID(), " +
+        "NfcUid nvarchar(128) NULL, " +
+        "IsActive bit NOT NULL CONSTRAINT DF_NfcIdentifiers_IsActive DEFAULT 1, " +
+        "CreatedAt datetime2 NOT NULL CONSTRAINT DF_NfcIdentifiers_CreatedAt DEFAULT SYSUTCDATETIME(), " +
+        "CONSTRAINT FK_NfcIdentifiers_Users_OwnerId FOREIGN KEY (OwnerId) REFERENCES dbo.Users(Id) ON DELETE CASCADE, " +
+        "CONSTRAINT FK_NfcIdentifiers_Pets_PetId_OwnerId FOREIGN KEY (PetId, OwnerId) REFERENCES dbo.Pets(Id, OwnerId) ON DELETE NO ACTION" +
+        "); " +
+        "CREATE UNIQUE INDEX IX_NfcIdentifiers_PublicId ON dbo.NfcIdentifiers(PublicId); " +
+        "CREATE INDEX IX_NfcIdentifiers_OwnerId ON dbo.NfcIdentifiers(OwnerId); " +
+        "END;");
 
     if (app.Environment.IsDevelopment() && !await dbContext.Users.AnyAsync())
     {
