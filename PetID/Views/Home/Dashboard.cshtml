@@ -15,16 +15,17 @@
     <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg dashboard-navbar border-bottom">
+    <nav class="navbar navbar-expand-lg dashboard-navbar border-bottom" aria-label="Navegación principal">
         <div class="container-fluid dashboard-container">
-            <a class="navbar-brand fw-bold" href="/">PetID</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Dashboard" aria-label="PetID, inicio">PetID <span aria-hidden="true">🐾</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Abrir menú de navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link active" asp-controller="Home" asp-action="Dashboard" aria-current="page">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link" asp-controller="Pets" asp-action="Index">Mis mascotas</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Nfc" asp-action="Index">Mis identificadores</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Nfc" asp-action="Index">Identificadores NFC</a></li>
                     <li class="nav-item"><a class="nav-link" href="#estadisticas">Estadísticas</a></li>
                     <li class="nav-item">
                         <form action="@Url.Action("Logout", "Home")" method="post" class="d-inline">
@@ -38,21 +39,26 @@
     </nav>
 
     <main class="container dashboard-container py-4 py-lg-5">
-        <div class="alert alert-success alert-dismissible fade show dashboard-welcome" role="status">
-            <strong>¡Bienvenido!</strong> Has iniciado sesión correctamente en PetID.
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-        </div>
-
-        <section class="dashboard-heading mb-4" aria-labelledby="dashboard-title">
-            <div>
-                <p class="dashboard-eyebrow mb-1">TU ESPACIO PETID</p>
-                <h1 id="dashboard-title" class="h2 mb-2">Resumen de tu cuenta</h1>
-                <p class="text-muted mb-0">Consulta el estado de tus mascotas e identificadores.</p>
+        <section class="dashboard-hero mb-4" aria-labelledby="dashboard-title">
+            <div class="dashboard-hero-copy">
+                <p class="dashboard-eyebrow mb-2">TU ESPACIO PETID</p>
+                <h1 id="dashboard-title" class="mb-2">¡Hola! 🐾 Bienvenido a PetID</h1>
+                <p class="mb-0">@User.Identity?.Name, aquí puedes cuidar los perfiles de tus mascotas y mantener sus identificadores al día.</p>
             </div>
-            <a class="btn btn-primary" asp-controller="Pets" asp-action="Create">Agregar mascota</a>
+            <div class="dashboard-hero-actions">
+                <a class="btn btn-primary" asp-controller="Pets" asp-action="Create"><span aria-hidden="true">＋</span> Agregar mascota</a>
+                <a class="btn btn-outline-primary" asp-controller="Pets" asp-action="Index">🐾 Ver mis mascotas</a>
+            </div>
         </section>
 
-        <section id="mascotas" class="row g-3 mb-5" aria-label="Resumen">
+        <section class="quick-actions mb-4" aria-label="Acciones rápidas">
+            <a class="quick-action" asp-controller="Pets" asp-action="Create"><span class="quick-action-icon" aria-hidden="true">🐕</span><span><strong>Agregar mascota</strong><small>Crear un perfil nuevo</small></span><span class="quick-action-arrow" aria-hidden="true">›</span></a>
+            <a class="quick-action" asp-controller="Pets" asp-action="Index"><span class="quick-action-icon" aria-hidden="true">🐾</span><span><strong>Mis mascotas</strong><small>Ver y editar perfiles</small></span><span class="quick-action-arrow" aria-hidden="true">›</span></a>
+            <a class="quick-action" asp-controller="Nfc" asp-action="Index"><span class="quick-action-icon" aria-hidden="true">📲</span><span><strong>Identificadores NFC</strong><small>Vincular y administrar</small></span><span class="quick-action-arrow" aria-hidden="true">›</span></a>
+            <a class="quick-action" href="#estadisticas"><span class="quick-action-icon" aria-hidden="true">📊</span><span><strong>Estadísticas</strong><small>Revisar actividad real</small></span><span class="quick-action-arrow" aria-hidden="true">›</span></a>
+        </section>
+
+        <section id="mascotas" class="row g-3 mb-4" aria-label="Resumen de tu cuenta">
             <div class="col-12 col-sm-6 col-xl-3">
                 <article class="card dashboard-stat h-100">
                     <div class="card-body">
@@ -67,9 +73,9 @@
                 <article class="card dashboard-stat h-100">
                     <div class="card-body">
                         <div class="stat-icon stat-icon-green" aria-hidden="true">📱</div>
-                        <p class="stat-label">Identificadores activos</p>
+                        <p class="stat-label">Identificadores NFC activos</p>
                         <p class="stat-value">@Model.ActiveNfcCount</p>
-                        <p class="stat-note">Identificadores activos</p>
+                        <p class="stat-note">Etiquetas habilitadas</p>
                     </div>
                 </article>
             </div>
@@ -79,7 +85,7 @@
                         <div class="stat-icon stat-icon-purple" aria-hidden="true">📡</div>
                         <p class="stat-label">Escaneos este mes</p>
                         <p class="stat-value">@Model.ScansThisMonth</p>
-                        <p class="stat-note">Accesos públicos este mes</p>
+                        <p class="stat-note">Visitas registradas a perfiles públicos</p>
                     </div>
                 </article>
             </div>
@@ -89,7 +95,7 @@
                         <div class="stat-icon stat-icon-orange" aria-hidden="true">🔔</div>
                         <p class="stat-label">Alertas pendientes</p>
                         <p class="stat-value">@Model.PendingAlerts</p>
-                        <p class="stat-note">Aún no hay sistema de alertas</p>
+                        <p class="stat-note">Las alertas estarán disponibles próximamente</p>
                     </div>
                 </article>
             </div>
@@ -231,5 +237,19 @@
     </footer>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll("form[method='post']").forEach(form => {
+            form.addEventListener("submit", event => {
+                const button = form.querySelector("button[type='submit'], button:not([type])");
+                if (event.defaultPrevented || !(button instanceof HTMLButtonElement) || !form.checkValidity()) return;
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                const spinner = document.createElement("span");
+                spinner.className = "spinner-border spinner-border-sm me-2";
+                spinner.setAttribute("aria-hidden", "true");
+                button.prepend(spinner);
+            });
+        });
+    </script>
 </body>
 </html>

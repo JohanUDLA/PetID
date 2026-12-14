@@ -8,10 +8,10 @@
         <div><p class="dashboard-eyebrow mb-1">TU ESPACIO PETID</p><h1 class="h2 mb-2">Mis mascotas</h1><p class="text-muted mb-0">Administra los perfiles de tu cuenta.</p></div>
         <a class="btn btn-primary" asp-action="Create">Agregar mascota</a>
     </div>
-    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["Success"] is string success) { <div class="alert alert-success alert-dismissible fade show" role="status">@success<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar mensaje"></button></div> }
     @if (Model.Count == 0)
     {
-        <div class="empty-state"><div class="empty-state-icon">🐾</div><h2 class="h5">Aún no tienes mascotas</h2><p class="mb-3">Registra una para comenzar a administrar su perfil y NFC.</p><a class="btn btn-primary" asp-action="Create">Agregar mascota</a></div>
+        <div class="empty-state"><div class="empty-state-icon" aria-hidden="true">🐾</div><h2 class="h5">¡Comienza registrando a tu primer compañero!</h2><p class="mb-3">Crea su perfil y agrega la información que quieres tener a mano.</p><a class="btn btn-primary btn-lg" asp-action="Create">Agregar mi primera mascota</a></div>
     }
     else
     {
@@ -19,20 +19,21 @@
         @foreach (var pet in Model)
         {
             var activeTag = pet.NfcIdentifiers.Any(tag => tag.IsActive && tag.PetId == pet.Id);
+            var hasTag = pet.NfcIdentifiers.Any(tag => tag.PetId == pet.Id);
             <div class="col-12 col-md-6 col-xl-4"><article class="card dashboard-stat h-100">
                 @if (!string.IsNullOrEmpty(pet.PhotoPath)) { <img src="@pet.PhotoPath" class="card-img-top pet-card-photo" alt="Fotografía de @pet.Name" /> }
                 else { <div class="pet-photo-placeholder" aria-label="Sin fotografía">🐾</div> }
                 <div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start"><h2 class="h5">@pet.Name</h2><span class="badge @(pet.IsLost ? "bg-danger" : "bg-success")">@(pet.IsLost ? "Extraviada" : "Normal")</span></div>
+                    <div class="d-flex justify-content-between align-items-start gap-2"><h2 class="h5 mb-2">@pet.Name</h2><span class="badge pet-status-badge @(pet.IsLost ? "bg-danger" : "bg-success")">@(pet.IsLost ? "⚠ Extraviada" : "✓ En casa")</span></div>
                     <p class="mb-1"><strong>Especie:</strong> @pet.Species</p><p class="mb-1"><strong>Raza:</strong> @(pet.Breed ?? "No especificada")</p>
-                    <p class="text-muted text-truncate">@(pet.Description ?? "Sin descripción")</p>
-                    <p><strong>NFC:</strong> @(activeTag ? "Activo" : "Sin identificador activo")</p>
-                    <div class="d-flex flex-wrap gap-2 mt-auto">
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@pet.Id">Ver</a>
-                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@pet.Id">Editar</a>
-                        <a class="btn btn-sm btn-outline-success" asp-controller="Nfc" asp-action="Index">Vincular NFC</a>
-                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" onsubmit="return confirm('¿Eliminar @pet.Name? Los identificadores asociados quedarán sin asignar.');">
-                            @Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                    <p class="text-muted pet-description">@(pet.Description ?? "Aún no agregas una descripción.")</p>
+                    <p class="pet-nfc-status"><strong>Identificador:</strong> @(activeTag ? "✓ NFC activo" : hasTag ? "NFC desactivado" : "Sin NFC vinculado")</p>
+                    <div class="pet-card-actions mt-auto">
+                        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@pet.Id">👁 Ver perfil</a>
+                        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@pet.Id">✎ Editar información</a>
+                        <a class="btn btn-outline-success" asp-controller="Nfc" asp-action="Index">📲 Administrar NFC</a>
+                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" onsubmit="return confirm('¿Estás seguro de que deseas eliminar a @pet.Name? Esta acción no se puede deshacer. Los identificadores quedarán sin asignar.');">
+                            @Html.AntiForgeryToken()<button class="btn btn-outline-danger" type="submit">Eliminar mascota</button>
                         </form>
                     </div>
                 </div>

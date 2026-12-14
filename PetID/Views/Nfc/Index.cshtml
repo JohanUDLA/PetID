@@ -6,17 +6,26 @@
     var lastActivities = ViewBag.LastActivities as Dictionary<int, DateTime> ?? new Dictionary<int, DateTime>();
 }
 <main class="container dashboard-container py-4 py-lg-5">
-    <div class="dashboard-heading mb-4"><div><p class="dashboard-eyebrow mb-1">IDENTIFICACIÓN NFC</p><h1 class="h2 mb-1">Mis identificadores</h1><p class="text-muted mb-0">Registra etiquetas y copia el enlace público para grabarlo con una aplicación NFC.</p></div><a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-secondary">Dashboard</a></div>
-    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
-    @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
-    <section class="dashboard-section mb-4"><h2 class="h5">Registrar identificador</h2><form asp-action="Create" method="post" class="row g-2 align-items-end">@Html.AntiForgeryToken()<div class="col-md-8"><label class="form-label" for="nfcUid">UID de la etiqueta (opcional)</label><input id="nfcUid" name="nfcUid" maxlength="128" class="form-control" /></div><div class="col-md-4"><button class="btn btn-primary" type="submit">Crear identificador</button></div></form><small class="text-muted">Se genera un PublicId aleatorio único; si no conoces el UID físico, déjalo vacío.</small></section>
-    @if (Model.Count == 0) { <div class="empty-state"><div class="empty-state-icon">🏷️</div><h2 class="h5">Aún no tienes identificadores</h2><p>Registra una etiqueta NFC para generar su URL pública.</p></div> }
+    <div class="dashboard-heading mb-4"><div><p class="dashboard-eyebrow mb-1">IDENTIFICACIÓN NFC</p><h1 class="h2 mb-1">Mis identificadores</h1><p class="text-muted mb-0">Sigue estos pasos para preparar una etiqueta NFC para tu mascota.</p></div><a asp-controller="Home" asp-action="Dashboard" class="btn btn-outline-secondary">Volver al inicio</a></div>
+    @if (TempData["Success"] is string success) { <div class="alert alert-success alert-dismissible fade show" role="status">@success<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar mensaje"></button></div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger alert-dismissible fade show" role="alert">@error<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar mensaje"></button></div> }
+    <section class="nfc-guide mb-4" aria-label="Pasos para configurar un NFC">
+        <article class="nfc-guide-step"><span class="nfc-step-number">1</span><div><h2>Registra tu etiqueta</h2><p>Agrega un identificador nuevo. PetID creará una dirección web única para él.</p></div></article>
+        <article class="nfc-guide-step"><span class="nfc-step-number">2</span><div><h2>Asócialo a una mascota</h2><p>Selecciona cuál perfil se abrirá cuando alguien acerque un teléfono.</p></div></article>
+        <article class="nfc-guide-step"><span class="nfc-step-number">3</span><div><h2>Graba y comprueba el enlace</h2><p>Copia la dirección y usa una aplicación externa para escribirla en la etiqueta. PetID no programa físicamente el chip.</p></div></article>
+    </section>
+    <section class="dashboard-section mb-4"><div class="section-heading"><div><p class="dashboard-eyebrow mb-1">PASO 1 · PREPARAR</p><h2 class="h5">Registrar identificador</h2><p class="text-muted mb-0">Si no sabes cuál es el UID físico, puedes dejarlo vacío.</p></div><span class="section-icon" aria-hidden="true">🏷️</span></div><form asp-action="Create" method="post" class="row g-3 align-items-end mt-1">@Html.AntiForgeryToken()<div class="col-12 col-md-8"><label class="form-label" for="nfcUid">UID de la etiqueta <span class="text-muted">(opcional)</span></label><input id="nfcUid" name="nfcUid" maxlength="128" class="form-control" placeholder="Ej. A1:B2:C3:D4" /><div class="form-text">El UID sirve para tu control. No es el enlace que se graba en el chip.</div></div><div class="col-12 col-md-4"><button class="btn btn-primary w-100" type="submit">Crear enlace NFC</button></div></form></section>
+    @if (Model.Count == 0) { <div class="empty-state"><div class="empty-state-icon" aria-hidden="true">📲</div><h2 class="h5">Todavía no tienes identificadores NFC</h2><p>Registra uno para obtener un enlace que ayude a encontrar a tu mascota si se pierde.</p><a href="#nfcUid" class="btn btn-primary">Registrar mi primer NFC</a></div> }
     else { <div class="row g-3">@foreach (var tag in Model) { var url = Url.Action("Public", "Nfc", new { publicId = tag.PublicId }, Context.Request.Scheme); <div class="col-12"><article class="dashboard-section"><div class="section-heading"><div><h2 class="h5 mb-1">NFC @(tag.NfcUid ?? tag.PublicId.ToString("N")[..10])</h2><p class="mb-1"><strong>Mascota:</strong> @(tag.Pet?.Name ?? "Sin asignar")</p><p class="mb-1"><strong>Estado:</strong> @(tag.IsActive ? tag.PetId.HasValue ? "Activo" : "Sin asignar" : "Desactivado")</p>                    <p class="mb-1"><strong>Registrado:</strong> @tag.CreatedAt.ToLocalTime().ToString("g")</p><p class="mb-1"><strong>Última actividad:</strong> @(lastActivities.TryGetValue(tag.Id, out var lastActivity) ? lastActivity.ToLocalTime().ToString("g") : "Sin actividad")</p>
 
-                    <label class="form-label mt-2" for="url-@tag.Id">URL pública para grabar en NFC</label><div class="input-group"><input id="url-@tag.Id" class="form-control" readonly value="@url" /><button class="btn btn-outline-primary copy-nfc-url" type="button" data-target="url-@tag.Id">Copiar URL</button>@if (tag.PetId.HasValue) { <a class="btn btn-outline-secondary" href="@url" target="_blank" rel="noopener">Ver perfil</a> }</div></div></div>
+                    <label class="form-label mt-2" for="url-@tag.Id">URL pública para grabar en NFC</label><div class="input-group"><input id="url-@tag.Id" class="form-control" readonly value="@url" /><button class="btn btn-outline-primary copy-nfc-url" type="button" data-target="url-@tag.Id" data-feedback="copy-status-@tag.Id">Copiar URL</button>@if (tag.PetId.HasValue) { <a class="btn btn-outline-secondary" href="@url" target="_blank" rel="noopener">Ver perfil público</a> }</div><p id="copy-status-@tag.Id" class="copy-feedback" aria-live="polite"></p></div></div>
+                    <p class="nfc-instruction"><strong>Paso 2:</strong> @(tag.PetId.HasValue ? "La asociación con la mascota está guardada en PetID." : "Elige una mascota abajo para asociarla a este enlace.")</p>
+                    <p class="nfc-instruction"><strong>Paso 3:</strong> Copia la URL y grábala con una aplicación de escritura NFC. Después escanea el chip para comprobar el perfil. Copiar el enlace no programa el chip.</p>
+                    @if (tag.PetId.HasValue) { <p class="nfc-complete" role="status">✓ ¡Listo! El identificador está asociado a @tag.Pet?.Name. Puedes abrir el perfil público para revisarlo.</p> }
+                    else if (pets.Count == 0) { <p class="nfc-instruction">Primero registra una mascota en <a asp-controller="Pets" asp-action="Create">Mis mascotas</a> para poder asociarla.</p> }
                     <div class="d-flex flex-wrap gap-2 mt-3">
-                        @if (tag.PetId.HasValue) { <form asp-action="Unlink" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><button class="btn btn-sm btn-outline-warning">Desvincular</button></form> }
-                        else if (tag.IsActive && pets.Count > 0) { <form asp-action="Link" method="post" class="d-flex gap-2">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><select name="petId" class="form-select form-select-sm" required><option value="">Selecciona mascota</option>@foreach (var pet in pets) { <option value="@pet.Id">@pet.Name</option> }</select><button class="btn btn-sm btn-outline-success">Vincular</button></form> }
+                        @if (tag.PetId.HasValue) { <form asp-action="Unlink" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><button class="btn btn-outline-warning">Desvincular mascota</button></form> }
+                        else if (tag.IsActive && pets.Count > 0) { <form asp-action="Link" method="post" class="nfc-link-form">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><label class="visually-hidden" for="pet-@tag.Id">Selecciona la mascota para este identificador</label><select id="pet-@tag.Id" name="petId" class="form-select" required><option value="">Selecciona una mascota</option>@foreach (var pet in pets) { <option value="@pet.Id">@pet.Name</option> }</select><button class="btn btn-success" type="submit">Vincular a esta mascota</button></form> }
                         <form asp-action="SetActive" method="post">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><input name="active" type="hidden" value="@(!tag.IsActive).ToString().ToLowerInvariant()" /><button class="btn btn-sm @(tag.IsActive ? "btn-outline-danger" : "btn-outline-success")">@(tag.IsActive ? "Desactivar" : "Activar")</button></form>
                         <form asp-action="Delete" method="post" onsubmit="return confirm('¿Eliminar este identificador NFC? El enlace público dejará de funcionar y se borrará el historial de accesos.');">@Html.AntiForgeryToken()<input name="id" type="hidden" value="@tag.Id" /><button type="submit" class="btn btn-sm btn-danger">Eliminar</button></form>
                     </div></article></div> } </div> }
@@ -29,7 +38,16 @@
                 if (!targetId) return;
                 const input = document.getElementById(targetId);
                 if (!(input instanceof HTMLInputElement)) return;
-                await navigator.clipboard.writeText(input.value);
+                const feedbackId = button.getAttribute("data-feedback");
+                const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+                try {
+                    await navigator.clipboard.writeText(input.value);
+                    if (feedback) feedback.textContent = "Enlace copiado. Ahora grábalo en tu etiqueta con una aplicación NFC externa.";
+                } catch {
+                    input.focus();
+                    input.select();
+                    if (feedback) feedback.textContent = "No se pudo copiar automáticamente. Selecciona y copia el enlace manualmente.";
+                }
             });
         });
     </script>

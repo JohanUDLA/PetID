@@ -55,7 +55,7 @@ public class PetsController : Controller
         };
         _db.Pets.Add(pet);
         await _db.SaveChangesAsync();
-        TempData["Success"] = "La mascota se registró correctamente.";
+        TempData["Success"] = "¡Listo! El perfil de tu mascota se guardó correctamente 🐾";
         return RedirectToAction(nameof(Index));
     }
 
@@ -115,7 +115,7 @@ public class PetsController : Controller
         }
         await _db.SaveChangesAsync();
         if (model.Photo is not null) RemovePhoto(previousPhotoPath);
-        TempData["Success"] = "Los cambios se guardaron correctamente.";
+        TempData["Success"] = "¡Listo! Los datos de tu mascota se actualizaron correctamente 🐾";
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -132,7 +132,7 @@ public class PetsController : Controller
         _db.Pets.Remove(pet);
         await _db.SaveChangesAsync();
         RemovePhoto(pet.PhotoPath);
-        TempData["Success"] = "La mascota se eliminó y sus identificadores quedaron sin asignar.";
+        TempData["Success"] = "El perfil se eliminó y sus identificadores quedaron sin asignar.";
         return RedirectToAction(nameof(Index));
     }
 

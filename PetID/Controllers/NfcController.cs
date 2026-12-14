@@ -40,7 +40,7 @@ public class NfcController : Controller
         }
         _db.NfcIdentifiers.Add(new NfcIdentifier { OwnerId = ownerId.Value, PublicId = Guid.NewGuid(), NfcUid = string.IsNullOrWhiteSpace(nfcUid) ? null : nfcUid.Trim(), IsActive = true });
         await _db.SaveChangesAsync();
-        TempData["Success"] = "El identificador NFC se registró. Copia su URL para grabarla en la etiqueta.";
+        TempData["Success"] = "¡Identificador creado! Copia su enlace y grábalo con una aplicación NFC externa.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -64,7 +64,7 @@ public class NfcController : Controller
         }
         tag.PetId = petId;
         await _db.SaveChangesAsync();
-        TempData["Success"] = "Identificador vinculado correctamente.";
+        TempData["Success"] = "¡Listo! La asociación del identificador con tu mascota se guardó en PetID.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -77,7 +77,7 @@ public class NfcController : Controller
         if (tag is null) return NotFound();
         tag.PetId = null;
         await _db.SaveChangesAsync();
-        TempData["Success"] = "El identificador quedó sin asignar.";
+        TempData["Success"] = "El identificador se desvinculó y quedó disponible para otra mascota.";
         return RedirectToAction(nameof(Index));
     }
 

@@ -1,3 +1,6 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,17 +13,18 @@
     @RenderSection("Styles", required: false)
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg dashboard-navbar border-bottom">
+    <nav class="navbar navbar-expand-lg dashboard-navbar border-bottom" aria-label="Navegación principal">
         <div class="container-fluid dashboard-container">
-            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Dashboard">PetID</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#petNavbar">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Dashboard" aria-label="PetID, inicio">PetID <span aria-hidden="true">🐾</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#petNavbar" aria-controls="petNavbar" aria-expanded="false" aria-label="Abrir menú de navegación">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="petNavbar">
                 <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item"><a class="nav-link" asp-controller="Pets" asp-action="Index">Mis mascotas</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Nfc" asp-action="Index">Mis identificadores</a></li>
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentController == "Home" ? "active" : null)" asp-controller="Home" asp-action="Dashboard" aria-current="@(currentController == "Home" ? "page" : null)">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentController == "Pets" ? "active" : null)" asp-controller="Pets" asp-action="Index" aria-current="@(currentController == "Pets" ? "page" : null)">Mis mascotas</a></li>
+                    <li class="nav-item"><a class="nav-link @(currentController == "Nfc" ? "active" : null)" asp-controller="Nfc" asp-action="Index" aria-current="@(currentController == "Nfc" ? "page" : null)">Mis identificadores</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Dashboard" asp-fragment="estadisticas">Estadísticas</a></li>
                     <li class="nav-item">
                         <form asp-controller="Home" asp-action="Logout" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
@@ -36,6 +40,21 @@
         <div class="container">&copy; 2026 - PetID - Identificación Inteligente para Mascotas</div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll("form[method='post']").forEach(form => {
+            form.addEventListener("submit", event => {
+                if (event.defaultPrevented || !form.checkValidity()) return;
+                const button = form.querySelector("button[type='submit'], button:not([type])");
+                if (!(button instanceof HTMLButtonElement)) return;
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                const spinner = document.createElement("span");
+                spinner.className = "spinner-border spinner-border-sm me-2";
+                spinner.setAttribute("aria-hidden", "true");
+                button.prepend(spinner);
+            });
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
