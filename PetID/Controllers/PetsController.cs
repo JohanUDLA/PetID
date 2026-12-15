@@ -20,6 +20,7 @@ public class PetsController : Controller
         _environment = environment;
     }
 
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Index()
     {
         var ownerId = await GetOwnerIdAsync();
@@ -60,6 +61,7 @@ public class PetsController : Controller
     }
 
     [HttpGet]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Details(int id)
     {
         var pet = await OwnedPets().Include(item => item.NfcIdentifiers).SingleOrDefaultAsync(item => item.Id == id);
@@ -121,16 +123,22 @@ public class PetsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetLostStatus(int id, bool isLost)
+    public async Task<IActionResult> SetLostStatus(int id, string? returnUrl = null)
     {
         var pet = await OwnedPets().SingleOrDefaultAsync(item => item.Id == id);
         if (pet is null) return NotFound();
 
-        pet.IsLost = isLost;
+        pet.IsLost = !pet.IsLost;
         await _db.SaveChangesAsync();
-        TempData["Success"] = isLost
-            ? $"Aviso: {pet.Name} ahora aparece como extraviada en su perfil público."
-            : $"¡Qué alivio! {pet.Name} ahora aparece como encontrada.";
+        TempData["Success"] = pet.IsLost
+            ? $"⚠️ Has marcado a {pet.Name} como extraviada. Su perfil público NFC ha sido actualizado."
+            : $"✅ ¡Qué buena noticia! {pet.Name} ha sido marcado como encontrado.";
+
+        if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
         return RedirectToAction(nameof(Details), new { id });
     }
 

@@ -239,6 +239,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.querySelectorAll("form[method='post']").forEach(form => {
+            if (!(form instanceof HTMLFormElement)) return;
             form.addEventListener("submit", event => {
                 const button = form.querySelector("button[type='submit'], button:not([type])");
                 if (event.defaultPrevented || !(button instanceof HTMLButtonElement) || !form.checkValidity()) return;

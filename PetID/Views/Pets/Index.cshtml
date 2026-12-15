@@ -29,9 +29,8 @@
                     <p class="text-muted pet-description">@(pet.Description ?? "Aún no agregas una descripción.")</p>
                     <p class="pet-nfc-status"><strong>Identificador:</strong> @(activeTag ? "✓ NFC activo" : hasTag ? "NFC desactivado" : "Sin NFC vinculado")</p>
                     <div class="pet-card-actions mt-auto">
-                        <form asp-action="SetLostStatus" asp-route-id="@pet.Id" method="post" class="pet-lost-toggle-form">
+                        <form asp-action="SetLostStatus" asp-route-id="@pet.Id" asp-route-returnUrl="@Url.Action("Index")" method="post" class="pet-lost-toggle-form">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="isLost" value="@(!pet.IsLost).ToString().ToLowerInvariant()" />
                             <button class="btn @(pet.IsLost ? "btn-success" : "btn-warning")" type="submit">@(pet.IsLost ? "✓ Marcar como encontrada" : "⚠ Marcar como desaparecida")</button>
                         </form>
                         <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@pet.Id">👁 Ver perfil</a>

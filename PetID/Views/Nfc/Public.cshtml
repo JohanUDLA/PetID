@@ -45,11 +45,11 @@
                                     <p class="dashboard-eyebrow mb-1">@(Model.IsLost ? "NECESITO AYUDA PARA VOLVER A CASA" : "MI FAMILIA PUEDE ESTAR CERCA")</p>
                                     <h1 class="public-pet-name">@Model.PetName</h1>
                                 </div>
-                                <span class="badge public-pet-status @(Model.IsLost ? "public-status-lost" : "public-status-home")">@(Model.IsLost ? "⚠ Extraviada" : "✓ En casa")</span>
+                                <span class="badge public-pet-status @(Model.IsLost ? "public-status-lost" : "public-status-home")">@(Model.IsLost ? "⚠️ MASCOTA EXTRAVIADA" : "✅ MASCOTA ENCONTRADA")</span>
                             </div>
                             @if (Model.IsLost)
                             {
-                                <p class="public-lost-note" role="status">Si puedes, mantén a @Model.PetName en un lugar seguro y contacta a su familia.</p>
+                                <p class="public-lost-note" role="status">Esta mascota se encuentra extraviada. Si la has encontrado, contacta a su propietario.</p>
                             }
                             <dl class="public-pet-facts">
                                 <div><dt><span aria-hidden="true">🐾</span> Especie</dt><dd>@Model.Species</dd></div>

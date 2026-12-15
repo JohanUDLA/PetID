@@ -109,6 +109,7 @@ public class NfcController : Controller
     }
 
     [HttpGet("nfc/{publicId:guid}")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Public(Guid publicId)
     {
         var tag = await _db.NfcIdentifiers.Include(item => item.Pet)
