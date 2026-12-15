@@ -8,8 +8,15 @@
     <section class="dashboard-section">
         <div class="row g-4 align-items-start">
             <div class="col-md-5">@if (!string.IsNullOrEmpty(Model.PhotoPath)) { <img src="@Model.PhotoPath" alt="Fotografía de @Model.Name" class="pet-details-photo" /> } else { <div class="pet-photo-placeholder pet-details-photo">🐾</div> }</div>
-            <div class="col-md-7"><p class="dashboard-eyebrow mb-1">PERFIL DE MASCOTA</p><h1 class="h2">@Model.Name</h1><p><strong>Estado:</strong> @(Model.IsLost ? "⚠ Extraviada" : "✓ En casa")</p><p><strong>Especie:</strong> @Model.Species</p><p><strong>Raza:</strong> @(Model.Breed ?? "No especificada")</p><p><strong>Descripción:</strong> @(Model.Description ?? "Sin descripción")</p><p><strong>Contacto público:</strong> @(Model.PublicContact ?? "No autorizado")</p>
-            <div class="d-flex gap-2 flex-wrap"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a><a asp-controller="Nfc" asp-action="Index" class="btn btn-outline-success">Vincular NFC</a></div></div>
+            <div class="col-md-7"><p class="dashboard-eyebrow mb-1">PERFIL DE MASCOTA</p><h1 class="h2">@Model.Name</h1><p><strong>Estado:</strong> @(Model.IsLost ? "⚠ Desaparecida" : "✓ Encontrada")</p><p><strong>Especie:</strong> @Model.Species</p><p><strong>Raza:</strong> @(Model.Breed ?? "No especificada")</p><p><strong>Descripción:</strong> @(Model.Description ?? "Sin descripción")</p><p><strong>Contacto público:</strong> @(Model.PublicContact ?? "No autorizado")</p>
+            <div class="d-flex gap-2 flex-wrap">
+                <form asp-action="SetLostStatus" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="isLost" value="@(!Model.IsLost).ToString().ToLowerInvariant()" />
+                    <button class="btn @(Model.IsLost ? "btn-success" : "btn-warning")" type="submit">@(Model.IsLost ? "✓ Marcar como encontrada" : "⚠ Marcar como desaparecida")</button>
+                </form>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar</a><a asp-controller="Nfc" asp-action="Index" class="btn btn-outline-success">Vincular NFC</a>
+            </div></div>
         </div>
     </section>
     <a asp-action="Index" class="btn btn-outline-secondary mt-3">Volver a Mis mascotas</a>

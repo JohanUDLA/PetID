@@ -121,6 +121,21 @@ public class PetsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetLostStatus(int id, bool isLost)
+    {
+        var pet = await OwnedPets().SingleOrDefaultAsync(item => item.Id == id);
+        if (pet is null) return NotFound();
+
+        pet.IsLost = isLost;
+        await _db.SaveChangesAsync();
+        TempData["Success"] = isLost
+            ? $"Aviso: {pet.Name} ahora aparece como extraviada en su perfil público."
+            : $"¡Qué alivio! {pet.Name} ahora aparece como encontrada.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var pet = await OwnedPets().Include(item => item.NfcIdentifiers).SingleOrDefaultAsync(item => item.Id == id);

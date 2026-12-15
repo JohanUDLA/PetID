@@ -1,13 +1,24 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using PetID.Data;
+using System.Net;
 using PetID.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+    options.ForwardLimit = 1;
+    options.KnownProxies.Add(IPAddress.Loopback);
+    options.KnownProxies.Add(IPAddress.IPv6Loopback);
+});
 builder.Services.AddDbContext<PetIdDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("PetID")
         ?? throw new InvalidOperationException("No se configuró la conexión SQL PetID.")));
@@ -40,6 +51,9 @@ await using (var scope = app.Services.CreateAsyncScope())
         await dbContext.SaveChangesAsync();
     }
 }
+
+// Apply Dev Tunnels' forwarded public host and HTTPS scheme before redirects and URL generation.
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -319,6 +319,8 @@ body {
 .pet-card-actions .btn { min-height: 2.75rem; }
 .pet-card-actions form { display: flex; }
 .pet-card-actions form .btn { width: 100%; }
+.pet-card-actions .pet-lost-toggle-form { grid-column: 1 / -1; }
+.pet-card-actions .pet-lost-toggle-form .btn { min-height: 3rem; font-weight: 700; }
 .pet-description { display: -webkit-box; min-height: 2.8rem; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .pet-nfc-status { margin-top: auto; color: #435b65; }
 .pet-status-badge { white-space: normal; }
@@ -333,25 +335,42 @@ body {
 .nfc-link-form { display: flex; flex: 1 1 20rem; flex-wrap: wrap; gap: 0.6rem; }
 .nfc-link-form .form-select { flex: 1 1 12rem; min-height: 2.75rem; }
 .nfc-link-form .btn { min-height: 2.75rem; }
-.public-pet-page { background-image: linear-gradient(135deg, rgba(255, 250, 248, 0.92), rgba(225, 246, 243, 0.88)); }
-.public-pet-container { max-width: 780px; }
-.public-pet-brand { display: flex; align-items: center; justify-content: center; gap: 0.55rem; margin-bottom: 1.5rem; color: var(--petid-teal); font-size: 1.35rem; font-weight: 800; }
-.public-pet-brand img { width: 2.75rem; height: 2.75rem; object-fit: contain; border-radius: 50%; }
+.public-pet-page {
+    background-image:
+        linear-gradient(rgba(255, 250, 248, 0.34), rgba(255, 250, 248, 0.34)),
+        url('/imagenes/FondoDashboard.png');
+}
+.public-pet-container { max-width: 800px; }
+.public-pet-brand { display: flex; align-items: center; justify-content: center; gap: 0.55rem; margin-bottom: 1.25rem; color: var(--petid-teal); font-size: 1.3rem; font-weight: 800; }
+.public-pet-brand img { width: 2.65rem; height: 2.65rem; object-fit: contain; border-radius: 50%; }
 .public-pet-brand small { align-self: end; margin-left: 0.3rem; color: var(--petid-muted); font-size: 0.72rem; font-weight: 500; }
-.public-pet-card { overflow: hidden; background: rgba(255, 255, 255, 0.97); border: 1px solid rgba(50, 156, 152, 0.2); border-radius: 1.25rem; box-shadow: 0 0.65rem 2rem rgba(41, 65, 77, 0.1); }
-.public-pet-photo { display: block; width: 100%; max-height: 28rem; object-fit: cover; background: #e1f6f3; }
-.public-photo-placeholder { display: grid; min-height: 15rem; place-items: center; font-size: 4rem; }
-.public-pet-content { padding: clamp(1.25rem, 5vw, 2.25rem); }
-.public-pet-status { display: inline-flex; align-items: center; min-height: 2rem; padding: 0.5rem 0.85rem; font-size: 0.9rem; }
-.public-pet-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
-.public-pet-facts > div { padding: 0.9rem; background: #f2faf8; border-radius: 0.75rem; }
-.public-pet-facts dt { color: var(--petid-muted); font-size: 0.8rem; }
-.public-pet-facts dd { margin: 0.15rem 0 0; color: var(--petid-ink); font-size: 1.05rem; font-weight: 650; }
-.public-pet-description { padding: 1rem; text-align: left; background: #fff8f7; border-radius: 0.75rem; }
-.public-pet-description h2 { color: var(--petid-ink); }
-.public-contact-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.5rem; margin-top: 1.35rem; font-weight: 700; }
-.public-no-contact { margin: 1.25rem 0 0; padding: 0.9rem; color: #536873; background: #f5f7f8; border-radius: 0.75rem; }
-.public-pet-footer { margin-top: 1.25rem; color: #536873; font-size: 0.85rem; text-align: center; }
+.public-pet-card { overflow: hidden; background: rgba(255, 255, 255, 0.98); border: 1px solid rgba(50, 156, 152, 0.2); border-radius: 1.4rem; box-shadow: 0 1rem 2.75rem rgba(41, 65, 77, 0.13); }
+.public-pet-photo { display: block; width: 100%; height: clamp(16rem, 48vw, 25rem); object-fit: cover; object-position: center 38%; background: #e1f6f3; }
+.public-photo-placeholder { display: grid; min-height: 16rem; place-items: center; color: var(--petid-teal); background: linear-gradient(135deg, #e1f6f3, #fff0f1); font-size: 4rem; }
+.public-pet-content { padding: clamp(1.25rem, 5vw, 2.5rem); }
+.public-pet-eyebrow { margin-bottom: 1.15rem; color: var(--petid-teal); font-size: 0.72rem; font-weight: 750; letter-spacing: 0.12em; text-align: center; }
+.public-pet-title-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.public-pet-name { margin: 0; color: var(--petid-ink); font-size: clamp(2rem, 7vw, 3rem); font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; }
+.public-pet-status { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 2.35rem; padding: 0.55rem 0.9rem; border: 1px solid transparent; border-radius: 999px; font-size: 0.88rem; font-weight: 700; }
+.public-status-lost { color: #8d2932; background: #fff0f1; border-color: #efb5b8; }
+.public-status-home { color: #216861; background: #e5f6f2; border-color: #b6e2d9; }
+.public-lost-note { margin: 1.15rem 0 0; padding: 0.9rem 1rem; color: #762f36; background: #fff3f2; border-left: 4px solid var(--petid-coral); border-radius: 0.55rem; line-height: 1.55; }
+.public-pet-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin: 1.5rem 0; }
+.public-pet-facts > div { padding: 1rem; background: #f2faf8; border: 1px solid #e1f0ed; border-radius: 0.85rem; }
+.public-pet-facts dt { color: #596c75; font-size: 0.82rem; }
+.public-pet-facts dd { margin: 0.35rem 0 0; color: var(--petid-ink); font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.public-pet-description { margin-top: 1rem; padding: 1.1rem 1.2rem; color: #40545e; text-align: left; background: #fff8f7; border: 1px solid #f5e6e3; border-radius: 0.85rem; line-height: 1.65; }
+.public-pet-description h2 { margin-bottom: 0.5rem; color: var(--petid-ink); font-size: 0.98rem; font-weight: 750; }
+.public-contact-panel { margin-top: 1.5rem; padding: clamp(1rem, 4vw, 1.4rem); background: linear-gradient(135deg, #f0faf8, #fff7f6); border: 1px solid rgba(50, 156, 152, 0.18); border-radius: 1rem; }
+.public-contact-heading { display: flex; align-items: center; gap: 0.8rem; }
+.public-contact-icon { display: grid; flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; place-items: center; color: #fff; background: var(--petid-teal); border-radius: 50%; font-size: 1.2rem; }
+.public-contact-heading h2 { margin: 0 0 0.2rem; color: var(--petid-ink); font-size: 1.02rem; font-weight: 750; }
+.public-contact-heading p { margin: 0; color: #536873; font-size: 0.88rem; }
+.public-contact-button { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.65rem; margin-top: 1rem; border: 0; border-radius: 0.8rem; background: var(--petid-teal); box-shadow: 0 0.35rem 0.85rem rgba(41, 65, 77, 0.16); font-size: 1.05rem; font-weight: 750; }
+.public-contact-button:hover, .public-contact-button:focus { background: #277f7c; }
+.public-contact-note { margin: 0.7rem 0 0; color: #596c75; font-size: 0.76rem; text-align: center; }
+.public-no-contact { display: flex; gap: 0.55rem; margin: 1.25rem 0 0; padding: 1rem; color: #455b65; background: #f5f7f8; border: 1px solid #e5ebee; border-radius: 0.75rem; line-height: 1.5; }
+.public-pet-footer { max-width: 34rem; margin: 1.25rem auto 0; color: #536873; font-size: 0.85rem; line-height: 1.5; text-align: center; }
 
 :focus-visible { outline: 3px solid #a34a55; outline-offset: 3px; }
 .btn, .form-control, .form-select { min-height: 2.75rem; }
@@ -378,7 +397,10 @@ body {
     .pet-card-actions { grid-template-columns: 1fr; }
     .public-pet-brand { flex-wrap: wrap; }
     .public-pet-brand small { flex-basis: 100%; text-align: center; }
+    .public-pet-photo { height: min(68vw, 22rem); min-height: 14rem; }
+    .public-pet-title-row { align-items: flex-start; flex-direction: column; }
     .public-pet-facts { gap: 0.5rem; }
+    .public-pet-facts > div { padding: 0.8rem; }
     .bar-chart-item { flex-basis: 2.75rem; }
     .bar-chart-label { max-width: 2.75rem; }
 }

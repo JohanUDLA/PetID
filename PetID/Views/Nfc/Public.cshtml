@@ -39,27 +39,39 @@
                             <div class="public-pet-photo public-photo-placeholder" role="img" aria-label="No hay fotografía disponible">🐾</div>
                         }
                         <div class="public-pet-content">
-                            <p class="dashboard-eyebrow mb-2">AYÚDAME A VOLVER A CASA</p>
-                            <h1 class="display-6 fw-bold">@Model.PetName</h1>
-                            <span class="badge public-pet-status @(Model.IsLost ? "bg-danger" : "bg-success")">@(Model.IsLost ? "⚠ Mascota extraviada" : "✓ Estado normal")</span>
-                            <dl class="public-pet-facts mt-4">
-                                <div><dt>Especie</dt><dd>@Model.Species</dd></div>
-                                <div><dt>Raza</dt><dd>@(Model.Breed ?? "No especificada")</dd></div>
+                            <p class="public-pet-eyebrow">PETID <span aria-hidden="true">·</span> IDENTIFICACIÓN DE MASCOTAS</p>
+                            <div class="public-pet-title-row">
+                                <div>
+                                    <p class="dashboard-eyebrow mb-1">@(Model.IsLost ? "NECESITO AYUDA PARA VOLVER A CASA" : "MI FAMILIA PUEDE ESTAR CERCA")</p>
+                                    <h1 class="public-pet-name">@Model.PetName</h1>
+                                </div>
+                                <span class="badge public-pet-status @(Model.IsLost ? "public-status-lost" : "public-status-home")">@(Model.IsLost ? "⚠ Extraviada" : "✓ En casa")</span>
+                            </div>
+                            @if (Model.IsLost)
+                            {
+                                <p class="public-lost-note" role="status">Si puedes, mantén a @Model.PetName en un lugar seguro y contacta a su familia.</p>
+                            }
+                            <dl class="public-pet-facts">
+                                <div><dt><span aria-hidden="true">🐾</span> Especie</dt><dd>@Model.Species</dd></div>
+                                <div><dt><span aria-hidden="true">♥</span> Raza</dt><dd>@(Model.Breed ?? "No especificada")</dd></div>
                             </dl>
                             @if (!string.IsNullOrWhiteSpace(Model.Description))
                             {
-                                <section class="public-pet-description"><h2 class="h6">Información importante</h2><p class="mb-0">@Model.Description</p></section>
+                                <section class="public-pet-description" aria-labelledby="pet-information-title"><h2 id="pet-information-title">Información para ayudarte</h2><p class="mb-0">@Model.Description</p></section>
                             }
                             @if (!string.IsNullOrWhiteSpace(Model.PublicContact))
                             {
                                 var contact = Model.PublicContact.Trim();
                                 var href = contact.Contains('@') ? $"mailto:{contact}" : $"tel:{contact}";
-                                <a class="btn btn-primary btn-lg public-contact-button" href="@href">☎ Contactar al propietario</a>
-                                <p class="form-text text-center mt-2">El contacto fue compartido por la persona responsable de esta mascota.</p>
+                                <section class="public-contact-panel" aria-labelledby="contact-owner-title">
+                                    <div class="public-contact-heading"><span class="public-contact-icon" aria-hidden="true">☎</span><div><h2 id="contact-owner-title">¿Puedes ayudar a reunirnos?</h2><p>Comunícate directamente con su persona responsable.</p></div></div>
+                                    <a class="btn btn-primary btn-lg public-contact-button" href="@href">Contactar al propietario</a>
+                                    <p class="public-contact-note">Este dato de contacto fue autorizado para mostrarse públicamente.</p>
+                                </section>
                             }
                             else
                             {
-                                <p class="public-no-contact" role="status">El propietario no ha autorizado compartir información de contacto.</p>
+                                <p class="public-no-contact" role="status"><span aria-hidden="true">ℹ</span> El propietario no ha autorizado compartir información de contacto.</p>
                             }
                         </div>
                     </article>
